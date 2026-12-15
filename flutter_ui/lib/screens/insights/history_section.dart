@@ -158,10 +158,15 @@ class _HistorySectionState extends State<HistorySection> {
           sliver: SliverList.separated(
             itemCount: _records.length,
             separatorBuilder: (_, _) => const SizedBox(height: EmoSpace.xs),
-            itemBuilder: (context, i) => _HistoryTile(
+            itemBuilder: (context, i) => Reveal(
               key: ValueKey(_records[i].id),
-              record: _records[i],
-              onDelete: () => _delete(_records[i]),
+              order: i % 6,
+              step: const Duration(milliseconds: 40),
+              offset: 12,
+              child: _HistoryTile(
+                record: _records[i],
+                onDelete: () => _delete(_records[i]),
+              ),
             ),
           ),
         ),
@@ -321,7 +326,7 @@ class _HistoryTile extends StatefulWidget {
   final CheckInRecord record;
   final VoidCallback onDelete;
 
-  const _HistoryTile({super.key, required this.record, required this.onDelete});
+  const _HistoryTile({required this.record, required this.onDelete});
 
   @override
   State<_HistoryTile> createState() => _HistoryTileState();

@@ -353,10 +353,15 @@ class _InsightsScreenState extends State<InsightsScreen> {
             separatorBuilder: (_, _) => const SizedBox(height: EmoSpace.xs),
             itemBuilder: (context, index) {
               final item = _filtered[index];
-              return PredictionTile(
+              return Reveal(
                 key: ValueKey(item.id),
-                item: item,
-                journalText: _journalById[item.id],
+                order: index % 6,
+                step: const Duration(milliseconds: 40),
+                offset: 12,
+                child: PredictionTile(
+                  item: item,
+                  journalText: _journalById[item.id],
+                ),
               );
             },
           ),
