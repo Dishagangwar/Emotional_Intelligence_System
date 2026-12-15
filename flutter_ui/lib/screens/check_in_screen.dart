@@ -193,29 +193,37 @@ class _CheckInScreenState extends State<CheckInScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PageHeader(
-              eyebrow: _greeting(),
-              title: 'How are you, really?',
-              subtitle: 'Write freely. Emostate analyses your words and context in real time.',
-            ),
-            const SizedBox(height: EmoSpace.xs),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: EmoButton.ghost(
-                label: 'Try an example',
-                icon: Icons.auto_awesome_outlined,
-                onPressed: _openExamples,
+            Reveal(
+              child: PageHeader(
+                eyebrow: _greeting(),
+                title: 'How are you, really?',
+                subtitle: 'Write freely. Emostate analyses your words and context in real time.',
               ),
             ),
             const SizedBox(height: EmoSpace.xs),
-            JournalCard(
-              controller: _textController,
-              isAnalyzing: _isAnalyzing,
-              onChanged: (_) => _runAnalysis(),
-              onClear: () {
-                _textController.clear();
-                _runAnalysis();
-              },
+            Reveal(
+              order: 1,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: EmoButton.ghost(
+                  label: 'Try an example',
+                  icon: Icons.auto_awesome_outlined,
+                  onPressed: _openExamples,
+                ),
+              ),
+            ),
+            const SizedBox(height: EmoSpace.xs),
+            Reveal(
+              order: 2,
+              child: JournalCard(
+                controller: _textController,
+                isAnalyzing: _isAnalyzing,
+                onChanged: (_) => _runAnalysis(),
+                onClear: () {
+                  _textController.clear();
+                  _runAnalysis();
+                },
+              ),
             ),
             const SizedBox(height: EmoSpace.xl),
             const SectionHeader(
