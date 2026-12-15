@@ -45,16 +45,46 @@ class EmoNavBar extends StatelessWidget {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
-              child: Row(
+              child: Stack(
                 children: [
-                  for (var i = 0; i < items.length; i++)
-                    Expanded(
-                      child: _NavButton(
-                        item: items[i],
-                        selected: i == index,
-                        onTap: () => onChanged(i),
+                  // Sliding indicator that follows the selected tab.
+                  AnimatedAlign(
+                    duration: EmoMotion.medium,
+                    curve: EmoMotion.emphasized,
+                    alignment: Alignment(
+                      items.length < 2
+                          ? 0
+                          : -1 + 2 * index / (items.length - 1),
+                      -1,
+                    ),
+                    child: FractionallySizedBox(
+                      widthFactor: 1 / items.length,
+                      child: Center(
+                        child: Container(
+                          width: 28,
+                          height: 3,
+                          decoration: BoxDecoration(
+                            color: p.brand,
+                            borderRadius: const BorderRadius.vertical(
+                              bottom: Radius.circular(3),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
+                  ),
+                  Row(
+                    children: [
+                      for (var i = 0; i < items.length; i++)
+                        Expanded(
+                          child: _NavButton(
+                            item: items[i],
+                            selected: i == index,
+                            onTap: () => onChanged(i),
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -90,7 +120,20 @@ class _NavButton extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(selected ? item.activeIcon : item.icon, size: 23, color: fg),
+            AnimatedScale(
+              scale: selected ? 1.12 : 1,
+              duration: EmoMotion.medium,
+              curve: Curves.easeOutBack,
+              child: AnimatedSwitcher(
+                duration: EmoMotion.fast,
+                child: Icon(
+                  selected ? item.activeIcon : item.icon,
+                  key: ValueKey(selected),
+                  size: 23,
+                  color: fg,
+                ),
+              ),
+            ),
             const SizedBox(height: 3),
             Text(
               item.label,

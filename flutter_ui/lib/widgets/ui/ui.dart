@@ -9,5 +9,6 @@ export 'emo_chip.dart';
 export 'emo_nav_bar.dart';
 export 'feedback_states.dart';
 export 'inputs.dart';
+export 'motion.dart';
 export 'pressable.dart';
 export 'section_header.dart';

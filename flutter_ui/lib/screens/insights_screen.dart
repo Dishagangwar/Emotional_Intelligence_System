@@ -127,12 +127,14 @@ class _InsightsScreenState extends State<InsightsScreen> {
             SliverPadding(
               padding: pad.copyWith(top: EmoSpace.xs),
               sliver: SliverToBoxAdapter(
-                child: PageHeader(
-                  eyebrow: 'Insights',
-                  title: _showHistory ? 'Your history' : 'Model insights',
-                  subtitle: _showHistory
-                      ? 'Your saved check-ins and how your state changes over time.'
-                      : 'Predictions from the trained XGBoost model on the held-out test set.',
+                child: Reveal(
+                  child: PageHeader(
+                    eyebrow: 'Insights',
+                    title: _showHistory ? 'Your history' : 'Model insights',
+                    subtitle: _showHistory
+                        ? 'Your saved check-ins and how your state changes over time.'
+                        : 'Predictions from the trained XGBoost model on the held-out test set.',
+                  ),
                 ),
               ),
             ),
@@ -240,7 +242,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
       SliverPadding(
         padding: pad,
         sliver: SliverToBoxAdapter(
-          child: InsightsOverview(predictions: _allPredictions),
+          child: Reveal(
+            order: 1,
+            child: InsightsOverview(predictions: _allPredictions),
+          ),
         ),
       ),
       const SliverToBoxAdapter(child: SizedBox(height: EmoSpace.xl)),
@@ -348,10 +353,15 @@ class _InsightsScreenState extends State<InsightsScreen> {
             separatorBuilder: (_, _) => const SizedBox(height: EmoSpace.xs),
             itemBuilder: (context, index) {
               final item = _filtered[index];
-              return PredictionTile(
+              return Reveal(
                 key: ValueKey(item.id),
-                item: item,
-                journalText: _journalById[item.id],
+                order: index % 6,
+                step: const Duration(milliseconds: 40),
+                offset: 12,
+                child: PredictionTile(
+                  item: item,
+                  journalText: _journalById[item.id],
+                ),
               );
             },
           ),

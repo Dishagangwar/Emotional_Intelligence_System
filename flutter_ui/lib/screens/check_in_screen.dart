@@ -193,66 +193,87 @@ class _CheckInScreenState extends State<CheckInScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PageHeader(
-              eyebrow: _greeting(),
-              title: 'How are you, really?',
-              subtitle: 'Write freely. Emostate analyses your words and context in real time.',
-            ),
-            const SizedBox(height: EmoSpace.xs),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: EmoButton.ghost(
-                label: 'Try an example',
-                icon: Icons.auto_awesome_outlined,
-                onPressed: _openExamples,
+            Reveal(
+              child: PageHeader(
+                eyebrow: _greeting(),
+                title: 'How are you, really?',
+                subtitle: 'Write freely. Emostate analyses your words and context in real time.',
               ),
             ),
             const SizedBox(height: EmoSpace.xs),
-            JournalCard(
-              controller: _textController,
-              isAnalyzing: _isAnalyzing,
-              onChanged: (_) => _runAnalysis(),
-              onClear: () {
-                _textController.clear();
-                _runAnalysis();
-              },
+            Reveal(
+              order: 1,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: EmoButton.ghost(
+                  label: 'Try an example',
+                  icon: Icons.auto_awesome_outlined,
+                  onPressed: _openExamples,
+                ),
+              ),
+            ),
+            const SizedBox(height: EmoSpace.xs),
+            Reveal(
+              order: 2,
+              child: JournalCard(
+                controller: _textController,
+                isAnalyzing: _isAnalyzing,
+                onChanged: (_) => _runAnalysis(),
+                onClear: () {
+                  _textController.clear();
+                  _runAnalysis();
+                },
+              ),
             ),
             const SizedBox(height: EmoSpace.xl),
-            const SectionHeader(
-              title: 'Context',
-              subtitle: 'Signals the model weighs alongside your words.',
+            const Reveal(
+              order: 3,
+              child: SectionHeader(
+                title: 'Context',
+                subtitle: 'Signals the model weighs alongside your words.',
+              ),
             ),
-            ContextPanel(
-              stressLevel: _stressLevel,
-              energyLevel: _energyLevel,
-              sleepHours: _sleepHours,
-              timeOfDay: _timeOfDay,
-              faceEmotionHint: _faceEmotionHint,
-              ambienceType: _ambienceType,
-              previousDayMood: _previousDayMood,
-              onStressChanged: (v) => _update(() => _stressLevel = v),
-              onEnergyChanged: (v) => _update(() => _energyLevel = v),
-              onSleepChanged: (v) => _update(() => _sleepHours = v),
-              onTimeChanged: (v) => _update(() => _timeOfDay = v),
-              onFaceChanged: (v) => _update(() => _faceEmotionHint = v),
-              onAmbienceChanged: (v) => _update(() => _ambienceType = v),
-              onPreviousMoodChanged: (v) => _update(() => _previousDayMood = v),
+            Reveal(
+              order: 4,
+              child: ContextPanel(
+                stressLevel: _stressLevel,
+                energyLevel: _energyLevel,
+                sleepHours: _sleepHours,
+                timeOfDay: _timeOfDay,
+                faceEmotionHint: _faceEmotionHint,
+                ambienceType: _ambienceType,
+                previousDayMood: _previousDayMood,
+                onStressChanged: (v) => _update(() => _stressLevel = v),
+                onEnergyChanged: (v) => _update(() => _energyLevel = v),
+                onSleepChanged: (v) => _update(() => _sleepHours = v),
+                onTimeChanged: (v) => _update(() => _timeOfDay = v),
+                onFaceChanged: (v) => _update(() => _faceEmotionHint = v),
+                onAmbienceChanged: (v) => _update(() => _ambienceType = v),
+                onPreviousMoodChanged: (v) =>
+                    _update(() => _previousDayMood = v),
+              ),
             ),
             const SizedBox(height: EmoSpace.xl),
-            const SectionHeader(
-              title: 'Your reading',
-              subtitle: 'Updates live as you write or adjust context.',
+            const Reveal(
+              order: 5,
+              child: SectionHeader(
+                title: 'Your reading',
+                subtitle: 'Updates live as you write or adjust context.',
+              ),
             ),
-            ReadingCard(
-              result: _currentResult,
-              isAnalyzing: _isAnalyzing,
-              error: _error,
-              onRetry: () => _runAnalysis(immediate: true),
-              onSave: Backend.isAvailable ? _save : null,
-              saveStatus: _saveStatus,
-              onStartPractice: widget.onNavigateToTool == null
-                  ? null
-                  : (tool) => widget.onNavigateToTool!(tool.id),
+            Reveal(
+              order: 6,
+              child: ReadingCard(
+                result: _currentResult,
+                isAnalyzing: _isAnalyzing,
+                error: _error,
+                onRetry: () => _runAnalysis(immediate: true),
+                onSave: Backend.isAvailable ? _save : null,
+                saveStatus: _saveStatus,
+                onStartPractice: widget.onNavigateToTool == null
+                    ? null
+                    : (tool) => widget.onNavigateToTool!(tool.id),
+              ),
             ),
           ],
         ),
