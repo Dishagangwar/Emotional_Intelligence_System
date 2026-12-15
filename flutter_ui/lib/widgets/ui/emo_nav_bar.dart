@@ -120,7 +120,20 @@ class _NavButton extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(selected ? item.activeIcon : item.icon, size: 23, color: fg),
+            AnimatedScale(
+              scale: selected ? 1.12 : 1,
+              duration: EmoMotion.medium,
+              curve: Curves.easeOutBack,
+              child: AnimatedSwitcher(
+                duration: EmoMotion.fast,
+                child: Icon(
+                  selected ? item.activeIcon : item.icon,
+                  key: ValueKey(selected),
+                  size: 23,
+                  color: fg,
+                ),
+              ),
+            ),
             const SizedBox(height: 3),
             Text(
               item.label,
