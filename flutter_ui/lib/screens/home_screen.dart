@@ -73,9 +73,12 @@ class _HomeScreenState extends State<HomeScreen> {
         bottom: false,
         child: Column(
           children: [
-            _BrandHeader(
-              emotion: emotion,
-              onStateTap: () => setState(() => _currentIndex = 0),
+            Reveal(
+              offset: -10,
+              child: _BrandHeader(
+                emotion: emotion,
+                onStateTap: () => setState(() => _currentIndex = 0),
+              ),
             ),
             Expanded(
               child: _KeptAliveTabs(
