@@ -49,10 +49,12 @@ class _PracticeScreenState extends State<PracticeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const PageHeader(
-              eyebrow: 'Practice',
-              title: 'Reset your state',
-              subtitle: 'Short, guided exercises matched to how you feel.',
+            const Reveal(
+              child: PageHeader(
+                eyebrow: 'Practice',
+                title: 'Reset your state',
+                subtitle: 'Short, guided exercises matched to how you feel.',
+              ),
             ),
             const SizedBox(height: EmoSpace.md),
             LayoutBuilder(
@@ -68,10 +70,13 @@ class _PracticeScreenState extends State<PracticeScreen> {
                     for (final t in PracticeTool.values)
                       SizedBox(
                         width: width,
-                        child: _ToolTile(
-                          tool: t,
-                          selected: t == _selected,
-                          onTap: () => setState(() => _selected = t),
+                        child: Reveal(
+                          order: 1 + t.index,
+                          child: _ToolTile(
+                            tool: t,
+                            selected: t == _selected,
+                            onTap: () => setState(() => _selected = t),
+                          ),
                         ),
                       ),
                   ],
@@ -79,26 +84,29 @@ class _PracticeScreenState extends State<PracticeScreen> {
               },
             ),
             const SizedBox(height: EmoSpace.lg),
-            EmoCard(
-              padding: const EdgeInsets.fromLTRB(
-                EmoSpace.md,
-                EmoSpace.xl,
-                EmoSpace.md,
-                EmoSpace.md,
-              ),
-              child: AnimatedSwitcher(
-                duration: EmoMotion.medium,
-                switchInCurve: EmoMotion.standard,
-                transitionBuilder: (child, anim) => FadeTransition(
-                  opacity: anim,
-                  child: ScaleTransition(
-                    scale: Tween(begin: 0.98, end: 1.0).animate(anim),
-                    child: child,
-                  ),
+            Reveal(
+              order: 1 + PracticeTool.values.length,
+              child: EmoCard(
+                padding: const EdgeInsets.fromLTRB(
+                  EmoSpace.md,
+                  EmoSpace.xl,
+                  EmoSpace.md,
+                  EmoSpace.md,
                 ),
-                child: KeyedSubtree(
-                  key: ValueKey(_selected),
-                  child: _body(_selected),
+                child: AnimatedSwitcher(
+                  duration: EmoMotion.medium,
+                  switchInCurve: EmoMotion.standard,
+                  transitionBuilder: (child, anim) => FadeTransition(
+                    opacity: anim,
+                    child: ScaleTransition(
+                      scale: Tween(begin: 0.98, end: 1.0).animate(anim),
+                      child: child,
+                    ),
+                  ),
+                  child: KeyedSubtree(
+                    key: ValueKey(_selected),
+                    child: _body(_selected),
+                  ),
                 ),
               ),
             ),
