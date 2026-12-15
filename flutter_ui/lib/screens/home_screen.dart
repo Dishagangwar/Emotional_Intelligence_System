@@ -287,7 +287,12 @@ class _KeptAliveTabs extends StatelessWidget {
               ignoring: i != index,
               child: ExcludeSemantics(
                 excluding: i != index,
-                child: TickerMode(enabled: i == index, child: children[i]),
+                child: TickerMode(
+                  enabled: i == index,
+                  child: i == index
+                      ? TabTransition(index: index, child: children[i])
+                      : children[i],
+                ),
               ),
             ),
           ),
