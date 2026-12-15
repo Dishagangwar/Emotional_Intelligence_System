@@ -127,12 +127,14 @@ class _InsightsScreenState extends State<InsightsScreen> {
             SliverPadding(
               padding: pad.copyWith(top: EmoSpace.xs),
               sliver: SliverToBoxAdapter(
-                child: PageHeader(
-                  eyebrow: 'Insights',
-                  title: _showHistory ? 'Your history' : 'Model insights',
-                  subtitle: _showHistory
-                      ? 'Your saved check-ins and how your state changes over time.'
-                      : 'Predictions from the trained XGBoost model on the held-out test set.',
+                child: Reveal(
+                  child: PageHeader(
+                    eyebrow: 'Insights',
+                    title: _showHistory ? 'Your history' : 'Model insights',
+                    subtitle: _showHistory
+                        ? 'Your saved check-ins and how your state changes over time.'
+                        : 'Predictions from the trained XGBoost model on the held-out test set.',
+                  ),
                 ),
               ),
             ),
@@ -240,7 +242,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
       SliverPadding(
         padding: pad,
         sliver: SliverToBoxAdapter(
-          child: InsightsOverview(predictions: _allPredictions),
+          child: Reveal(
+            order: 1,
+            child: InsightsOverview(predictions: _allPredictions),
+          ),
         ),
       ),
       const SliverToBoxAdapter(child: SizedBox(height: EmoSpace.xl)),
