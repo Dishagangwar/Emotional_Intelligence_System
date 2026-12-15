@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/app_theme.dart';
+import 'motion.dart';
 import 'pressable.dart';
 
 /// Five-step segmented selector for 1–5 ratings (stress, energy).
@@ -254,6 +255,7 @@ Future<T?> showOptionSheet<T>({
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
+    sheetAnimationStyle: emoSheetAnimation,
     builder: (sheetContext) {
       final p = sheetContext.emo;
       final accent = p.brand;
