@@ -226,41 +226,54 @@ class _CheckInScreenState extends State<CheckInScreen> {
               ),
             ),
             const SizedBox(height: EmoSpace.xl),
-            const SectionHeader(
-              title: 'Context',
-              subtitle: 'Signals the model weighs alongside your words.',
+            const Reveal(
+              order: 3,
+              child: SectionHeader(
+                title: 'Context',
+                subtitle: 'Signals the model weighs alongside your words.',
+              ),
             ),
-            ContextPanel(
-              stressLevel: _stressLevel,
-              energyLevel: _energyLevel,
-              sleepHours: _sleepHours,
-              timeOfDay: _timeOfDay,
-              faceEmotionHint: _faceEmotionHint,
-              ambienceType: _ambienceType,
-              previousDayMood: _previousDayMood,
-              onStressChanged: (v) => _update(() => _stressLevel = v),
-              onEnergyChanged: (v) => _update(() => _energyLevel = v),
-              onSleepChanged: (v) => _update(() => _sleepHours = v),
-              onTimeChanged: (v) => _update(() => _timeOfDay = v),
-              onFaceChanged: (v) => _update(() => _faceEmotionHint = v),
-              onAmbienceChanged: (v) => _update(() => _ambienceType = v),
-              onPreviousMoodChanged: (v) => _update(() => _previousDayMood = v),
+            Reveal(
+              order: 4,
+              child: ContextPanel(
+                stressLevel: _stressLevel,
+                energyLevel: _energyLevel,
+                sleepHours: _sleepHours,
+                timeOfDay: _timeOfDay,
+                faceEmotionHint: _faceEmotionHint,
+                ambienceType: _ambienceType,
+                previousDayMood: _previousDayMood,
+                onStressChanged: (v) => _update(() => _stressLevel = v),
+                onEnergyChanged: (v) => _update(() => _energyLevel = v),
+                onSleepChanged: (v) => _update(() => _sleepHours = v),
+                onTimeChanged: (v) => _update(() => _timeOfDay = v),
+                onFaceChanged: (v) => _update(() => _faceEmotionHint = v),
+                onAmbienceChanged: (v) => _update(() => _ambienceType = v),
+                onPreviousMoodChanged: (v) =>
+                    _update(() => _previousDayMood = v),
+              ),
             ),
             const SizedBox(height: EmoSpace.xl),
-            const SectionHeader(
-              title: 'Your reading',
-              subtitle: 'Updates live as you write or adjust context.',
+            const Reveal(
+              order: 5,
+              child: SectionHeader(
+                title: 'Your reading',
+                subtitle: 'Updates live as you write or adjust context.',
+              ),
             ),
-            ReadingCard(
-              result: _currentResult,
-              isAnalyzing: _isAnalyzing,
-              error: _error,
-              onRetry: () => _runAnalysis(immediate: true),
-              onSave: Backend.isAvailable ? _save : null,
-              saveStatus: _saveStatus,
-              onStartPractice: widget.onNavigateToTool == null
-                  ? null
-                  : (tool) => widget.onNavigateToTool!(tool.id),
+            Reveal(
+              order: 6,
+              child: ReadingCard(
+                result: _currentResult,
+                isAnalyzing: _isAnalyzing,
+                error: _error,
+                onRetry: () => _runAnalysis(immediate: true),
+                onSave: Backend.isAvailable ? _save : null,
+                saveStatus: _saveStatus,
+                onStartPractice: widget.onNavigateToTool == null
+                    ? null
+                    : (tool) => widget.onNavigateToTool!(tool.id),
+              ),
             ),
           ],
         ),
