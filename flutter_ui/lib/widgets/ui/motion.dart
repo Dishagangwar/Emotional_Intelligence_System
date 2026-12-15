@@ -91,3 +91,57 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
     );
   }
 }
+
+/// Plays a short fade + rise every time [index] changes, for tab content that
+/// stays mounted. Only the active child animates.
+class TabTransition extends StatefulWidget {
+  final int index;
+  final Widget child;
+
+  const TabTransition({super.key, required this.index, required this.child});
+
+  @override
+  State<TabTransition> createState() => _TabTransitionState();
+}
+
+class _TabTransitionState extends State<TabTransition>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: EmoMotion.medium,
+    value: 1,
+  );
+  late final Animation<double> _t = CurvedAnimation(
+    parent: _c,
+    curve: EmoMotion.standard,
+  );
+
+  @override
+  void didUpdateWidget(TabTransition old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index && !emoReduceMotion(context)) {
+      _c.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _t,
+      child: AnimatedBuilder(
+        animation: _t,
+        child: widget.child,
+        builder: (context, child) => Transform.translate(
+          offset: Offset(0, (1 - _t.value) * 10),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
