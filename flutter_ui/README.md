@@ -1,17 +1,38 @@
-# emotional_ui
+# Emostate (Flutter app)
 
-A new Flutter project.
+The app for the Emotional Intelligence System: write a short reflection, add a
+few context signals, and get a reading with a suggested next step.
 
-## Getting Started
+## Run
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+It works offline by default. For accounts and saved history, see the Supabase
+steps in the [project README](../README.md).
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Layout
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+| Path | Contents |
+| --- | --- |
+| `lib/screens/` | Check-in, Practice and Insights tabs, plus the account sheet |
+| `lib/services/` | On-device engine, CSV loading and Supabase access |
+| `lib/models/` | Input, result and saved check-in types |
+| `lib/theme/` | Colour, type, spacing and motion tokens |
+| `lib/widgets/ui/` | Shared components, including the animations in `motion.dart` |
+| `supabase/schema.sql` | Database table and row-level security policies |
+
+## Test
+
+```bash
+flutter analyze
+flutter test
+```
+
+## Motion
+
+Entrances use `Reveal`, tab switches use `TabTransition`, and sheets and dialogs
+use `emoModalStyle`. All of them, and the navigation bar, honour the system
+"reduce motion" setting.
