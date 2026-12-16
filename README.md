@@ -102,10 +102,15 @@ Key failure cases:
 ## ⚙️ How to Run
 
 ### 1. Python ML Pipeline
+The pipeline lives in `Model.ipynb`.
+
 ```bash
-pip install -r requirements.txt
-python main.py
+pip install pandas numpy scipy scikit-learn xgboost jupyter
+jupyter notebook Model.ipynb
 ```
+
+The notebook reads its data from Google Colab paths (`/content/...`). Edit the
+two `read_csv` lines to point at your own copies before running it locally.
 
 ### 2. Modern Flutter & Dart UI
 ```bash
