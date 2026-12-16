@@ -113,6 +113,13 @@ class IntelligenceEngine {
     ],
   };
 
+  /// Whether [text] uses [keyword] as a word or phrase, allowing common
+  /// endings ("focus" matches "focused") but not arbitrary substrings ("ok"
+  /// must not match "looked").
+  static bool _mentions(String text, String keyword) =>
+      RegExp('\\b${RegExp.escape(keyword)}(?:s|es|d|ed|ing|er|ness)?\\b')
+          .hasMatch(text);
+
   /// Main Inference Method: Computes hybrid state, intensity, and actionable guidance
   static PredictionResult predict(ReflectionInput input) {
     final text = input.journalText.toLowerCase().trim();
@@ -192,7 +199,7 @@ class IntelligenceEngine {
       final emotion = entry.key;
       final keywords = entry.value;
       for (var kw in keywords) {
-        if (text.contains(kw)) {
+        if (_mentions(text, kw)) {
           scores[emotion] = scores[emotion]! + 3.0;
         }
       }
