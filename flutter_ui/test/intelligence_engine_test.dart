@@ -20,4 +20,12 @@ void main() {
       expect(result.predictedState, 'focused');
     });
   });
+
+  test('the support message is stable for the same reading', () {
+    final messages = {
+      for (var i = 0; i < 20; i++)
+        predict('too much pressure, everything piled up').supportMessage,
+    };
+    expect(messages, hasLength(1));
+  });
 }

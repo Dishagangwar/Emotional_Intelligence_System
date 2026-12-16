@@ -340,7 +340,10 @@ class IntelligenceEngine {
     return {'action': 'light_planning', 'timing': 'later_today'};
   }
 
-  /// Empathetic human-centered supportive messaging
+  /// Empathetic human-centered supportive messaging.
+  ///
+  /// The wording is chosen from the reading itself, so it stays put while the
+  /// user keeps typing and only changes when the reading does.
   static String _generateMessage(String state, int intensity, String action) {
     final readableAction = action.replaceAll('_', ' ');
 
@@ -362,12 +365,10 @@ class IntelligenceEngine {
       "Everything looks balanced. Maintain your current rhythm.",
     ];
 
-    if (intensity >= 4) {
-      return highMsgs[_random.nextInt(highMsgs.length)];
-    } else if (intensity >= 3) {
-      return mediumMsgs[_random.nextInt(mediumMsgs.length)];
-    } else {
-      return lowMsgs[_random.nextInt(lowMsgs.length)];
-    }
+    final messages = intensity >= 4
+        ? highMsgs
+        : (intensity >= 3 ? mediumMsgs : lowMsgs);
+    final seed = '$state$action$intensity'.codeUnits.fold(0, (a, b) => a + b);
+    return messages[seed % messages.length];
   }
 }
