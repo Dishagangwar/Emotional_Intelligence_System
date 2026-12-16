@@ -115,8 +115,12 @@ two `read_csv` lines to point at your own copies before running it locally.
 ### 2. Modern Flutter & Dart UI
 ```bash
 cd flutter_ui
+flutter pub get
 flutter run
 ```
+
+Check your changes with `flutter analyze` and `flutter test`; CI runs both on
+pull requests.
 
 The app runs fully offline by default. To enable accounts and saved check-in history, connect Supabase:
 
