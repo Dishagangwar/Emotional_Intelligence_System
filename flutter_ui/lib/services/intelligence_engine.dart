@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import '../models/reflection_input.dart';
 import '../models/prediction_result.dart';
 
@@ -8,35 +9,116 @@ class IntelligenceEngine {
   // Emotion lexicons inspired by training TF-IDF top n-grams
   static final Map<String, List<String>> _emotionKeywords = {
     'focused': [
-      'focus', 'concentrate', 'clear', 'clarity', 'task', 'organized', 
-      'straight', 'productive', 'deep work', 'continue', 'began', 'steps', 
-      'accomplish', 'prioritize', 'plan', 'less chaotic', 'one thing'
+      'focus',
+      'concentrate',
+      'clear',
+      'clarity',
+      'task',
+      'organized',
+      'straight',
+      'productive',
+      'deep work',
+      'continue',
+      'began',
+      'steps',
+      'accomplish',
+      'prioritize',
+      'plan',
+      'less chaotic',
+      'one thing',
     ],
     'calm': [
-      'calm', 'peaceful', 'slowed', 'settled', 'grounded', 'relax', 
-      'breathe', 'less tense', 'soothing', 'gentle', 'pause', 'quiet', 
-      'still', 'relaxed', 'pleasant', 'lighter'
+      'calm',
+      'peaceful',
+      'slowed',
+      'settled',
+      'grounded',
+      'relax',
+      'breathe',
+      'less tense',
+      'soothing',
+      'gentle',
+      'pause',
+      'quiet',
+      'still',
+      'relaxed',
+      'pleasant',
+      'lighter',
     ],
     'restless': [
-      'racing', 'jumping', 'buzz', 'fidgety', 'itchy', 'wandered', 
-      'distracted', 'drift', 'restless', 'uneasy', 'fidget', 'scattered', 
-      'jumping between', 'low buzz', 'agitated', 'antsy'
+      'racing',
+      'jumping',
+      'buzz',
+      'fidgety',
+      'itchy',
+      'wandered',
+      'distracted',
+      'drift',
+      'restless',
+      'uneasy',
+      'fidget',
+      'scattered',
+      'jumping between',
+      'low buzz',
+      'agitated',
+      'antsy',
     ],
     'overwhelmed': [
-      'overwhelmed', 'pressure', 'piled up', 'too much', 'burden', 'heavy', 
-      'tense', 'exhausted', 'drowning', 'chaotic', 'hard', 'sitting hard', 
-      'crushed', 'cannot keep up', 'anxious', 'stuck', 'stress'
+      'overwhelmed',
+      'pressure',
+      'piled up',
+      'too much',
+      'burden',
+      'heavy',
+      'tense',
+      'exhausted',
+      'drowning',
+      'chaotic',
+      'hard',
+      'sitting hard',
+      'crushed',
+      'cannot keep up',
+      'anxious',
+      'stuck',
+      'stress',
     ],
     'mixed': [
-      'mixed', 'part of me', 'conflicted', 'both', 'unsure', 'a little better', 
-      'a little off', 'not fully there', 'somewhat', 'torn', 'up and down', 
-      'halfway', 'neither'
+      'mixed',
+      'part of me',
+      'conflicted',
+      'both',
+      'unsure',
+      'a little better',
+      'a little off',
+      'not fully there',
+      'somewhat',
+      'torn',
+      'up and down',
+      'halfway',
+      'neither',
     ],
     'neutral': [
-      'normal', 'ok', 'okay', 'fairly', 'nothing strong', 'shifted much', 
-      'idk', 'fine', 'average', 'as usual', 'standard', 'regular'
-    ]
+      'normal',
+      'ok',
+      'okay',
+      'fairly',
+      'nothing strong',
+      'shifted much',
+      'idk',
+      'fine',
+      'average',
+      'as usual',
+      'standard',
+      'regular',
+    ],
   };
+
+  /// Whether [text] uses [keyword] as a word or phrase, allowing common
+  /// endings ("focus" matches "focused") but not arbitrary substrings ("ok"
+  /// must not match "looked").
+  static bool _mentions(String text, String keyword) =>
+      RegExp('\\b${RegExp.escape(keyword)}(?:s|es|d|ed|ing|er|ness)?\\b')
+          .hasMatch(text);
 
   /// Main Inference Method: Computes hybrid state, intensity, and actionable guidance
   static PredictionResult predict(ReflectionInput input) {
@@ -56,7 +138,8 @@ class IntelligenceEngine {
 
     // Stress Influence
     if (input.stressLevel >= 4) {
-      scores['overwhelmed'] = scores['overwhelmed']! + 2.5 * (input.stressLevel - 3);
+      scores['overwhelmed'] =
+          scores['overwhelmed']! + 2.5 * (input.stressLevel - 3);
       scores['restless'] = scores['restless']! + 1.8 * (input.stressLevel - 3);
       scores['calm'] = scores['calm']! - 1.5;
     } else if (input.stressLevel <= 2) {
@@ -116,7 +199,7 @@ class IntelligenceEngine {
       final emotion = entry.key;
       final keywords = entry.value;
       for (var kw in keywords) {
-        if (text.contains(kw)) {
+        if (_mentions(text, kw)) {
           scores[emotion] = scores[emotion]! + 3.0;
         }
       }
@@ -160,7 +243,9 @@ class IntelligenceEngine {
     if (bestState == 'overwhelmed') {
       predictedIntensity = input.stressLevel >= 4 ? 5 : 4;
     } else if (bestState == 'restless') {
-      predictedIntensity = (input.stressLevel >= 4 || input.energyLevel >= 4) ? 4 : 3;
+      predictedIntensity = (input.stressLevel >= 4 || input.energyLevel >= 4)
+          ? 4
+          : 3;
     } else if (bestState == 'focused') {
       predictedIntensity = input.energyLevel >= 4 ? 4 : 3;
     } else if (bestState == 'calm') {
@@ -184,7 +269,11 @@ class IntelligenceEngine {
     final whenToDo = decision['timing']!;
 
     // 5. Supportive Empathetic Message
-    final supportMsg = _generateMessage(bestState, predictedIntensity, whatToDo);
+    final supportMsg = _generateMessage(
+      bestState,
+      predictedIntensity,
+      whatToDo,
+    );
 
     return PredictionResult(
       id: input.id ?? (_random.nextInt(90000) + 10000),
@@ -251,34 +340,39 @@ class IntelligenceEngine {
     return {'action': 'light_planning', 'timing': 'later_today'};
   }
 
-  /// Empathetic human-centered supportive messaging
+  /// Empathetic human-centered supportive messaging.
+  ///
+  /// The wording is chosen from the reading itself, so it stays put while the
+  /// user keeps typing and only changes when the reading does.
   static String _generateMessage(String state, int intensity, String action) {
-    final readableAction = action.replaceAll('_', ' ');
+    final readableAction = switch (action) {
+      'grounding' => 'a grounding exercise',
+      'deep_work' => 'a deep work session',
+      _ => action.replaceAll('_', ' '),
+    };
 
     final highMsgs = [
       "You seem quite $state. Let's slow down and try $readableAction.",
-      "It looks like you're feeling $state. A $readableAction could help you reset.",
-      "You're experiencing strong $state feelings. Try $readableAction to regain balance."
+      "It looks like you're feeling $state. Trying $readableAction could help you reset.",
+      "Feeling this $state is a lot. Try $readableAction to regain balance.",
     ];
 
     final mediumMsgs = [
       "You seem a bit $state. A small step like $readableAction might help.",
       "You're slightly $state. Consider trying $readableAction.",
-      "A bit of $state is noticeable. $readableAction could improve your state."
+      "A bit of $state is noticeable. Trying $readableAction could help.",
     ];
 
     final lowMsgs = [
       "You seem stable. You can continue your current flow.",
       "You're doing okay. Keep going!",
-      "Everything looks balanced. Maintain your current rhythm."
+      "Everything looks balanced. Maintain your current rhythm.",
     ];
 
-    if (intensity >= 4) {
-      return highMsgs[_random.nextInt(highMsgs.length)];
-    } else if (intensity >= 3) {
-      return mediumMsgs[_random.nextInt(mediumMsgs.length)];
-    } else {
-      return lowMsgs[_random.nextInt(lowMsgs.length)];
-    }
+    final messages = intensity >= 4
+        ? highMsgs
+        : (intensity >= 3 ? mediumMsgs : lowMsgs);
+    final seed = '$state$action$intensity'.codeUnits.fold(0, (a, b) => a + b);
+    return messages[seed % messages.length];
   }
 }

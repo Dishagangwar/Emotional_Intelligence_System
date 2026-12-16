@@ -12,7 +12,7 @@ Future<ReflectionInput?> showExampleSheet(BuildContext context) {
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
-    sheetAnimationStyle: emoSheetAnimation,
+    sheetAnimationStyle: emoModalStyle(context),
     builder: (sheetContext) {
       final p = sheetContext.emo;
       return ConstrainedBox(

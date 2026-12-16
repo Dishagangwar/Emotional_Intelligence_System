@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
+import 'motion.dart';
 import 'pressable.dart';
 
 @immutable
@@ -49,7 +50,9 @@ class EmoNavBar extends StatelessWidget {
                 children: [
                   // Sliding indicator that follows the selected tab.
                   AnimatedAlign(
-                    duration: EmoMotion.medium,
+                    duration: emoReduceMotion(context)
+                        ? Duration.zero
+                        : EmoMotion.medium,
                     curve: EmoMotion.emphasized,
                     alignment: Alignment(
                       items.length < 2
@@ -122,10 +125,14 @@ class _NavButton extends StatelessWidget {
           children: [
             AnimatedScale(
               scale: selected ? 1.12 : 1,
-              duration: EmoMotion.medium,
+              duration: emoReduceMotion(context)
+                  ? Duration.zero
+                  : EmoMotion.medium,
               curve: Curves.easeOutBack,
               child: AnimatedSwitcher(
-                duration: EmoMotion.fast,
+                duration: emoReduceMotion(context)
+                    ? Duration.zero
+                    : EmoMotion.fast,
                 child: Icon(
                   selected ? item.activeIcon : item.icon,
                   key: ValueKey(selected),

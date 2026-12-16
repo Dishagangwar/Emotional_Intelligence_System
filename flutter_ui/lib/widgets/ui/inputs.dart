@@ -255,7 +255,7 @@ Future<T?> showOptionSheet<T>({
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
-    sheetAnimationStyle: emoSheetAnimation,
+    sheetAnimationStyle: emoModalStyle(context),
     builder: (sheetContext) {
       final p = sheetContext.emo;
       final accent = p.brand;
