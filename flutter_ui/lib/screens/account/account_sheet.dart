@@ -92,6 +92,7 @@ class _SignedInViewState extends State<_SignedInView> {
   Future<void> _confirmDeleteAll() async {
     final confirmed = await showDialog<bool>(
       context: context,
+      animationStyle: emoModalStyle(context),
       builder: (ctx) => AlertDialog(
         title: const Text('Delete all check-ins?'),
         content: const Text(

@@ -365,6 +365,7 @@ class _HistoryTileState extends State<_HistoryTile> {
   Future<void> _confirmDelete() async {
     final ok = await showDialog<bool>(
       context: context,
+      animationStyle: emoModalStyle(context),
       builder: (ctx) => AlertDialog(
         title: const Text('Delete this check-in?'),
         content: const Text(
