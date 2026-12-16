@@ -28,4 +28,19 @@ void main() {
     };
     expect(messages, hasLength(1));
   });
+
+  test('support messages never start a sentence in lower case', () {
+    for (var stress = 1; stress <= 5; stress++) {
+      for (var energy = 1; energy <= 5; energy++) {
+        final message = IntelligenceEngine.predict(
+          ReflectionInput(
+            journalText: 'racing thoughts',
+            stressLevel: stress,
+            energyLevel: energy,
+          ),
+        ).supportMessage;
+        expect(message, isNot(matches(RegExp(r'[.!?] [a-z]'))));
+      }
+    }
+  });
 }
