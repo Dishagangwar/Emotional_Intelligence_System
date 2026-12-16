@@ -13,7 +13,7 @@ Future<bool> showAccountSheet(BuildContext context, {String? reason}) async {
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
-    sheetAnimationStyle: emoSheetAnimation,
+    sheetAnimationStyle: emoModalStyle(context),
     builder: (_) => _AccountSheet(reason: reason),
   );
   return AuthService.isSignedIn;

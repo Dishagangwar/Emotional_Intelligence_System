@@ -147,10 +147,12 @@ class _TabTransitionState extends State<TabTransition>
 }
 
 /// Route transition for bottom sheets and dialogs that matches the app's
-/// easing. Pass to `showModalBottomSheet(sheetAnimationStyle: ...)`.
-const AnimationStyle emoSheetAnimation = AnimationStyle(
-  duration: EmoMotion.medium,
-  reverseDuration: EmoMotion.fast,
-  curve: EmoMotion.emphasized,
-  reverseCurve: Curves.easeInCubic,
-);
+/// easing, or none at all when the OS asks for reduced motion.
+AnimationStyle emoModalStyle(BuildContext context) => emoReduceMotion(context)
+    ? AnimationStyle.noAnimation
+    : const AnimationStyle(
+        duration: EmoMotion.medium,
+        reverseDuration: EmoMotion.fast,
+        curve: EmoMotion.emphasized,
+        reverseCurve: Curves.easeInCubic,
+      );
