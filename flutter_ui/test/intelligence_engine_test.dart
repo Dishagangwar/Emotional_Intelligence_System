@@ -21,6 +21,25 @@ void main() {
     });
   });
 
+  group('decision rules', () {
+    test('low energy with a mild reading suggests rest', () {
+      final result = IntelligenceEngine.predict(
+        const ReflectionInput(journalText: 'ok normal day', energyLevel: 1),
+      );
+      expect(result.whatToDo, 'rest');
+    });
+
+    test('very short entries are flagged as uncertain', () {
+      expect(predict('idk').isUncertain, isTrue);
+    });
+
+    test('probabilities cover six states and sum to one', () {
+      final probabilities = predict('a mixed sort of day').stateProbabilities;
+      expect(probabilities, hasLength(6));
+      expect(probabilities.values.reduce((a, b) => a + b), closeTo(1, 1e-9));
+    });
+  });
+
   test('the support message is stable for the same reading', () {
     final messages = {
       for (var i = 0; i < 20; i++)
