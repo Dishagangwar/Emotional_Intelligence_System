@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import '../models/reflection_input.dart';
 import '../models/prediction_result.dart';
 
@@ -8,34 +9,108 @@ class IntelligenceEngine {
   // Emotion lexicons inspired by training TF-IDF top n-grams
   static final Map<String, List<String>> _emotionKeywords = {
     'focused': [
-      'focus', 'concentrate', 'clear', 'clarity', 'task', 'organized', 
-      'straight', 'productive', 'deep work', 'continue', 'began', 'steps', 
-      'accomplish', 'prioritize', 'plan', 'less chaotic', 'one thing'
+      'focus',
+      'concentrate',
+      'clear',
+      'clarity',
+      'task',
+      'organized',
+      'straight',
+      'productive',
+      'deep work',
+      'continue',
+      'began',
+      'steps',
+      'accomplish',
+      'prioritize',
+      'plan',
+      'less chaotic',
+      'one thing',
     ],
     'calm': [
-      'calm', 'peaceful', 'slowed', 'settled', 'grounded', 'relax', 
-      'breathe', 'less tense', 'soothing', 'gentle', 'pause', 'quiet', 
-      'still', 'relaxed', 'pleasant', 'lighter'
+      'calm',
+      'peaceful',
+      'slowed',
+      'settled',
+      'grounded',
+      'relax',
+      'breathe',
+      'less tense',
+      'soothing',
+      'gentle',
+      'pause',
+      'quiet',
+      'still',
+      'relaxed',
+      'pleasant',
+      'lighter',
     ],
     'restless': [
-      'racing', 'jumping', 'buzz', 'fidgety', 'itchy', 'wandered', 
-      'distracted', 'drift', 'restless', 'uneasy', 'fidget', 'scattered', 
-      'jumping between', 'low buzz', 'agitated', 'antsy'
+      'racing',
+      'jumping',
+      'buzz',
+      'fidgety',
+      'itchy',
+      'wandered',
+      'distracted',
+      'drift',
+      'restless',
+      'uneasy',
+      'fidget',
+      'scattered',
+      'jumping between',
+      'low buzz',
+      'agitated',
+      'antsy',
     ],
     'overwhelmed': [
-      'overwhelmed', 'pressure', 'piled up', 'too much', 'burden', 'heavy', 
-      'tense', 'exhausted', 'drowning', 'chaotic', 'hard', 'sitting hard', 
-      'crushed', 'cannot keep up', 'anxious', 'stuck', 'stress'
+      'overwhelmed',
+      'pressure',
+      'piled up',
+      'too much',
+      'burden',
+      'heavy',
+      'tense',
+      'exhausted',
+      'drowning',
+      'chaotic',
+      'hard',
+      'sitting hard',
+      'crushed',
+      'cannot keep up',
+      'anxious',
+      'stuck',
+      'stress',
     ],
     'mixed': [
-      'mixed', 'part of me', 'conflicted', 'both', 'unsure', 'a little better', 
-      'a little off', 'not fully there', 'somewhat', 'torn', 'up and down', 
-      'halfway', 'neither'
+      'mixed',
+      'part of me',
+      'conflicted',
+      'both',
+      'unsure',
+      'a little better',
+      'a little off',
+      'not fully there',
+      'somewhat',
+      'torn',
+      'up and down',
+      'halfway',
+      'neither',
     ],
     'neutral': [
-      'normal', 'ok', 'okay', 'fairly', 'nothing strong', 'shifted much', 
-      'idk', 'fine', 'average', 'as usual', 'standard', 'regular'
-    ]
+      'normal',
+      'ok',
+      'okay',
+      'fairly',
+      'nothing strong',
+      'shifted much',
+      'idk',
+      'fine',
+      'average',
+      'as usual',
+      'standard',
+      'regular',
+    ],
   };
 
   /// Main Inference Method: Computes hybrid state, intensity, and actionable guidance
@@ -56,7 +131,8 @@ class IntelligenceEngine {
 
     // Stress Influence
     if (input.stressLevel >= 4) {
-      scores['overwhelmed'] = scores['overwhelmed']! + 2.5 * (input.stressLevel - 3);
+      scores['overwhelmed'] =
+          scores['overwhelmed']! + 2.5 * (input.stressLevel - 3);
       scores['restless'] = scores['restless']! + 1.8 * (input.stressLevel - 3);
       scores['calm'] = scores['calm']! - 1.5;
     } else if (input.stressLevel <= 2) {
@@ -160,7 +236,9 @@ class IntelligenceEngine {
     if (bestState == 'overwhelmed') {
       predictedIntensity = input.stressLevel >= 4 ? 5 : 4;
     } else if (bestState == 'restless') {
-      predictedIntensity = (input.stressLevel >= 4 || input.energyLevel >= 4) ? 4 : 3;
+      predictedIntensity = (input.stressLevel >= 4 || input.energyLevel >= 4)
+          ? 4
+          : 3;
     } else if (bestState == 'focused') {
       predictedIntensity = input.energyLevel >= 4 ? 4 : 3;
     } else if (bestState == 'calm') {
@@ -184,7 +262,11 @@ class IntelligenceEngine {
     final whenToDo = decision['timing']!;
 
     // 5. Supportive Empathetic Message
-    final supportMsg = _generateMessage(bestState, predictedIntensity, whatToDo);
+    final supportMsg = _generateMessage(
+      bestState,
+      predictedIntensity,
+      whatToDo,
+    );
 
     return PredictionResult(
       id: input.id ?? (_random.nextInt(90000) + 10000),
@@ -258,19 +340,19 @@ class IntelligenceEngine {
     final highMsgs = [
       "You seem quite $state. Let's slow down and try $readableAction.",
       "It looks like you're feeling $state. A $readableAction could help you reset.",
-      "You're experiencing strong $state feelings. Try $readableAction to regain balance."
+      "You're experiencing strong $state feelings. Try $readableAction to regain balance.",
     ];
 
     final mediumMsgs = [
       "You seem a bit $state. A small step like $readableAction might help.",
       "You're slightly $state. Consider trying $readableAction.",
-      "A bit of $state is noticeable. $readableAction could improve your state."
+      "A bit of $state is noticeable. $readableAction could improve your state.",
     ];
 
     final lowMsgs = [
       "You seem stable. You can continue your current flow.",
       "You're doing okay. Keep going!",
-      "Everything looks balanced. Maintain your current rhythm."
+      "Everything looks balanced. Maintain your current rhythm.",
     ];
 
     if (intensity >= 4) {

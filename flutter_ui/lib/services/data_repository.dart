@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart' show rootBundle;
+
 import '../models/reflection_input.dart';
 import '../models/prediction_result.dart';
 
@@ -49,7 +50,8 @@ class DataRepository {
     ),
     const ReflectionInput(
       id: 10009,
-      journalText: "For a while I was itchy in my head, but ocean audio was nice.",
+      journalText:
+          "For a while I was itchy in my head, but ocean audio was nice.",
       ambienceType: "rain",
       durationMin: 4,
       sleepHours: 8.5,
