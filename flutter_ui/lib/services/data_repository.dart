@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../models/reflection_input.dart';
@@ -99,13 +100,13 @@ class DataRepository {
       final lines = rawData.split(RegExp(r'\r?\n'));
       if (lines.isEmpty) return [];
 
-      final header = _parseCsvLine(lines[0]);
+      final header = parseCsvLine(lines[0]);
       final results = <PredictionResult>[];
 
       for (int i = 1; i < lines.length; i++) {
         final line = lines[i].trim();
         if (line.isEmpty) continue;
-        final cols = _parseCsvLine(line);
+        final cols = parseCsvLine(line);
         if (cols.length >= header.length) {
           final map = <String, String>{};
           for (int c = 0; c < header.length; c++) {
@@ -173,13 +174,13 @@ class DataRepository {
       final lines = rawData.split(RegExp(r'\r?\n'));
       if (lines.isEmpty) return sampleScenarios;
 
-      final header = _parseCsvLine(lines[0]);
+      final header = parseCsvLine(lines[0]);
       final results = <ReflectionInput>[];
 
       for (int i = 1; i < lines.length; i++) {
         final line = lines[i].trim();
         if (line.isEmpty) continue;
-        final cols = _parseCsvLine(line);
+        final cols = parseCsvLine(line);
         if (cols.length >= header.length) {
           final map = <String, String>{};
           for (int c = 0; c < header.length; c++) {
@@ -197,7 +198,8 @@ class DataRepository {
   }
 
   /// Simple and robust CSV line splitter that handles quotes
-  static List<String> _parseCsvLine(String line) {
+  @visibleForTesting
+  static List<String> parseCsvLine(String line) {
     final List<String> result = [];
     final StringBuffer current = StringBuffer();
     bool insideQuotes = false;
