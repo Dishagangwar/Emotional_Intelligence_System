@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../models/reflection_input.dart';
@@ -96,24 +97,10 @@ class DataRepository {
 
     try {
       final rawData = await rootBundle.loadString('assets/predictions.csv');
-      final lines = rawData.split(RegExp(r'\r?\n'));
-      if (lines.isEmpty) return [];
-
-      final header = _parseCsvLine(lines[0]);
-      final results = <PredictionResult>[];
-
-      for (int i = 1; i < lines.length; i++) {
-        final line = lines[i].trim();
-        if (line.isEmpty) continue;
-        final cols = _parseCsvLine(line);
-        if (cols.length >= header.length) {
-          final map = <String, String>{};
-          for (int c = 0; c < header.length; c++) {
-            map[header[c].trim()] = cols[c].trim();
-          }
-          results.add(PredictionResult.fromCsvMap(map));
-        }
-      }
+      final results = [
+        for (final row in parseCsvTable(rawData))
+          PredictionResult.fromCsvMap(row),
+      ];
 
       _cachedPredictions = results;
       return _cachedPredictions;
@@ -170,24 +157,10 @@ class DataRepository {
 
     try {
       final rawData = await rootBundle.loadString('assets/test_data.csv');
-      final lines = rawData.split(RegExp(r'\r?\n'));
-      if (lines.isEmpty) return sampleScenarios;
-
-      final header = _parseCsvLine(lines[0]);
-      final results = <ReflectionInput>[];
-
-      for (int i = 1; i < lines.length; i++) {
-        final line = lines[i].trim();
-        if (line.isEmpty) continue;
-        final cols = _parseCsvLine(line);
-        if (cols.length >= header.length) {
-          final map = <String, String>{};
-          for (int c = 0; c < header.length; c++) {
-            map[header[c].trim()] = cols[c].trim();
-          }
-          results.add(ReflectionInput.fromCsvMap(map));
-        }
-      }
+      final results = [
+        for (final row in parseCsvTable(rawData))
+          ReflectionInput.fromCsvMap(row),
+      ];
 
       _cachedTestInputs = results.isNotEmpty ? results : sampleScenarios;
       return _cachedTestInputs;
@@ -196,8 +169,27 @@ class DataRepository {
     }
   }
 
+  /// Turns CSV text into one map per data row, keyed by the header names.
+  /// Blank lines and rows with fewer columns than the header are skipped.
+  @visibleForTesting
+  static List<Map<String, String>> parseCsvTable(String raw) {
+    final lines = raw.split(RegExp(r'\r?\n'));
+    final header = [for (final h in parseCsvLine(lines.first)) h.trim()];
+    final rows = <Map<String, String>>[];
+    for (final line in lines.skip(1)) {
+      if (line.trim().isEmpty) continue;
+      final cols = parseCsvLine(line.trim());
+      if (cols.length < header.length) continue;
+      rows.add({
+        for (var c = 0; c < header.length; c++) header[c]: cols[c].trim(),
+      });
+    }
+    return rows;
+  }
+
   /// Simple and robust CSV line splitter that handles quotes
-  static List<String> _parseCsvLine(String line) {
+  @visibleForTesting
+  static List<String> parseCsvLine(String line) {
     final List<String> result = [];
     final StringBuffer current = StringBuffer();
     bool insideQuotes = false;
@@ -205,7 +197,13 @@ class DataRepository {
     for (int i = 0; i < line.length; i++) {
       final char = line[i];
       if (char == '"') {
-        insideQuotes = !insideQuotes;
+        if (insideQuotes && i + 1 < line.length && line[i + 1] == '"') {
+          // A doubled quote inside a quoted field is a literal quote.
+          current.write('"');
+          i++;
+        } else {
+          insideQuotes = !insideQuotes;
+        }
       } else if (char == ',' && !insideQuotes) {
         result.add(current.toString());
         current.clear();

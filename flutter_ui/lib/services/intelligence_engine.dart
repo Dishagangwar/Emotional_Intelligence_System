@@ -2,123 +2,12 @@ import 'dart:math';
 
 import '../models/reflection_input.dart';
 import '../models/prediction_result.dart';
+import 'decision_rules.dart';
+import 'emotion_lexicon.dart';
+import 'support_message.dart';
 
 class IntelligenceEngine {
   static final Random _random = Random();
-
-  // Emotion lexicons inspired by training TF-IDF top n-grams
-  static final Map<String, List<String>> _emotionKeywords = {
-    'focused': [
-      'focus',
-      'concentrate',
-      'clear',
-      'clarity',
-      'task',
-      'organized',
-      'straight',
-      'productive',
-      'deep work',
-      'continue',
-      'began',
-      'steps',
-      'accomplish',
-      'prioritize',
-      'plan',
-      'less chaotic',
-      'one thing',
-    ],
-    'calm': [
-      'calm',
-      'peaceful',
-      'slowed',
-      'settled',
-      'grounded',
-      'relax',
-      'breathe',
-      'less tense',
-      'soothing',
-      'gentle',
-      'pause',
-      'quiet',
-      'still',
-      'relaxed',
-      'pleasant',
-      'lighter',
-    ],
-    'restless': [
-      'racing',
-      'jumping',
-      'buzz',
-      'fidgety',
-      'itchy',
-      'wandered',
-      'distracted',
-      'drift',
-      'restless',
-      'uneasy',
-      'fidget',
-      'scattered',
-      'jumping between',
-      'low buzz',
-      'agitated',
-      'antsy',
-    ],
-    'overwhelmed': [
-      'overwhelmed',
-      'pressure',
-      'piled up',
-      'too much',
-      'burden',
-      'heavy',
-      'tense',
-      'exhausted',
-      'drowning',
-      'chaotic',
-      'hard',
-      'sitting hard',
-      'crushed',
-      'cannot keep up',
-      'anxious',
-      'stuck',
-      'stress',
-    ],
-    'mixed': [
-      'mixed',
-      'part of me',
-      'conflicted',
-      'both',
-      'unsure',
-      'a little better',
-      'a little off',
-      'not fully there',
-      'somewhat',
-      'torn',
-      'up and down',
-      'halfway',
-      'neither',
-    ],
-    'neutral': [
-      'normal',
-      'ok',
-      'okay',
-      'fairly',
-      'nothing strong',
-      'shifted much',
-      'idk',
-      'fine',
-      'average',
-      'as usual',
-      'standard',
-      'regular',
-    ],
-  };
-
-  /// Whether [text] uses [keyword] as a word or phrase, allowing common
-  /// endings ("focus" matches "focused") but not arbitrary substrings ("ok"
-  /// must not match "looked").
-  static bool _mentions(String text, String keyword) =>
-      RegExp('\\b${RegExp.escape(keyword)}(?:s|es|d|ed|ing|er|ness)?\\b')
-          .hasMatch(text);
 
   /// Main Inference Method: Computes hybrid state, intensity, and actionable guidance
   static PredictionResult predict(ReflectionInput input) {
@@ -195,11 +84,11 @@ class IntelligenceEngine {
     }
 
     // 2. Text Keyword Matching (TF-IDF Analog)
-    for (var entry in _emotionKeywords.entries) {
+    for (final entry in emotionKeywords.entries) {
       final emotion = entry.key;
       final keywords = entry.value;
-      for (var kw in keywords) {
-        if (_mentions(text, kw)) {
+      for (final kw in keywords) {
+        if (mentionsKeyword(text, kw)) {
           scores[emotion] = scores[emotion]! + 3.0;
         }
       }
@@ -214,7 +103,7 @@ class IntelligenceEngine {
     // Normalize using Softmax to get calibrated probabilities
     final expScores = <String, double>{};
     double sumExp = 0.0;
-    for (var entry in scores.entries) {
+    for (final entry in scores.entries) {
       final val = entry.value.clamp(-5.0, 15.0);
       final e = exp(val);
       expScores[entry.key] = e;
@@ -257,22 +146,21 @@ class IntelligenceEngine {
     }
 
     // 4. Decision Engine (Rule-based exact logic from Model.ipynb)
-    final decision = _decide(
+    final decision = decideAction(
       state: bestState,
       intensity: predictedIntensity,
-      stress: input.stressLevel,
       energy: input.energyLevel,
       time: input.timeOfDay,
     );
 
-    final whatToDo = decision['action']!;
-    final whenToDo = decision['timing']!;
+    final whatToDo = decision.action;
+    final whenToDo = decision.timing;
 
     // 5. Supportive Empathetic Message
-    final supportMsg = _generateMessage(
-      bestState,
-      predictedIntensity,
-      whatToDo,
+    final supportMsg = supportMessage(
+      state: bestState,
+      intensity: predictedIntensity,
+      action: whatToDo,
     );
 
     return PredictionResult(
@@ -286,93 +174,5 @@ class IntelligenceEngine {
       supportMessage: supportMsg,
       stateProbabilities: probabilities,
     );
-  }
-
-  /// Rule-based decision layer from Model.ipynb
-  static Map<String, String> _decide({
-    required String state,
-    required int intensity,
-    required int stress,
-    required int energy,
-    required String time,
-  }) {
-    state = state.toLowerCase();
-
-    // HIGH INTENSITY
-    if (intensity >= 4) {
-      if (state == 'overwhelmed' || state == 'stressed') {
-        return {'action': 'box_breathing', 'timing': 'now'};
-      } else if (state == 'restless') {
-        return {'action': 'grounding', 'timing': 'within_15_min'};
-      } else if (state == 'focused') {
-        return {'action': 'deep_work', 'timing': 'now'};
-      } else if (state == 'calm') {
-        return {'action': 'deep_work', 'timing': 'within_15_min'};
-      } else if (state == 'mixed') {
-        return {'action': 'journaling', 'timing': 'now'};
-      }
-    }
-
-    // LOW ENERGY
-    if (energy <= 2) {
-      return {'action': 'rest', 'timing': 'now'};
-    }
-
-    // MODERATE CASES
-    if (state == 'neutral') {
-      return {'action': 'light_planning', 'timing': 'later_today'};
-    }
-    if (state == 'restless') {
-      return {'action': 'movement', 'timing': 'within_15_min'};
-    }
-    if (state == 'calm') {
-      return {'action': 'deep_work', 'timing': 'later_today'};
-    }
-    if (state == 'focused') {
-      return {'action': 'deep_work', 'timing': 'now'};
-    }
-
-    // NIGHT
-    if (time == 'night') {
-      return {'action': 'sound_therapy', 'timing': 'tonight'};
-    }
-
-    return {'action': 'light_planning', 'timing': 'later_today'};
-  }
-
-  /// Empathetic human-centered supportive messaging.
-  ///
-  /// The wording is chosen from the reading itself, so it stays put while the
-  /// user keeps typing and only changes when the reading does.
-  static String _generateMessage(String state, int intensity, String action) {
-    final readableAction = switch (action) {
-      'grounding' => 'a grounding exercise',
-      'deep_work' => 'a deep work session',
-      _ => action.replaceAll('_', ' '),
-    };
-
-    final highMsgs = [
-      "You seem quite $state. Let's slow down and try $readableAction.",
-      "It looks like you're feeling $state. Trying $readableAction could help you reset.",
-      "Feeling this $state is a lot. Try $readableAction to regain balance.",
-    ];
-
-    final mediumMsgs = [
-      "You seem a bit $state. A small step like $readableAction might help.",
-      "You're slightly $state. Consider trying $readableAction.",
-      "A bit of $state is noticeable. Trying $readableAction could help.",
-    ];
-
-    final lowMsgs = [
-      "You seem stable. You can continue your current flow.",
-      "You're doing okay. Keep going!",
-      "Everything looks balanced. Maintain your current rhythm.",
-    ];
-
-    final messages = intensity >= 4
-        ? highMsgs
-        : (intensity >= 3 ? mediumMsgs : lowMsgs);
-    final seed = '$state$action$intensity'.codeUnits.fold(0, (a, b) => a + b);
-    return messages[seed % messages.length];
   }
 }

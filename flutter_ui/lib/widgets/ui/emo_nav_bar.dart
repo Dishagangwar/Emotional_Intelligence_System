@@ -50,9 +50,7 @@ class EmoNavBar extends StatelessWidget {
                 children: [
                   // Sliding indicator that follows the selected tab.
                   AnimatedAlign(
-                    duration: emoReduceMotion(context)
-                        ? Duration.zero
-                        : EmoMotion.medium,
+                    duration: emoDuration(context, EmoMotion.medium),
                     curve: EmoMotion.emphasized,
                     alignment: Alignment(
                       items.length < 2
@@ -125,14 +123,10 @@ class _NavButton extends StatelessWidget {
           children: [
             AnimatedScale(
               scale: selected ? 1.12 : 1,
-              duration: emoReduceMotion(context)
-                  ? Duration.zero
-                  : EmoMotion.medium,
+              duration: emoDuration(context, EmoMotion.medium),
               curve: Curves.easeOutBack,
               child: AnimatedSwitcher(
-                duration: emoReduceMotion(context)
-                    ? Duration.zero
-                    : EmoMotion.fast,
+                duration: emoDuration(context, EmoMotion.fast),
                 child: Icon(
                   selected ? item.activeIcon : item.icon,
                   key: ValueKey(selected),

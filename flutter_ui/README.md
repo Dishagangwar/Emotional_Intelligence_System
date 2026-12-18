@@ -24,6 +24,10 @@ steps in the [project README](../README.md).
 | `lib/widgets/ui/` | Shared components, including the animations in `motion.dart` |
 | `supabase/schema.sql` | Database table and row-level security policies |
 
+## Engine
+
+How a reading is produced is described in [docs/engine.md](docs/engine.md).
+
 ## Test
 
 ```bash
