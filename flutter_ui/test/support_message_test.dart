@@ -23,5 +23,6 @@ void main() {
   test('actions read as phrases', () {
     expect(message('restless', 4, 'grounding'), contains('a grounding'));
     expect(message('focused', 4, 'deep_work'), contains('a deep work'));
+    expect(message('restless', 3, 'movement'), contains('some movement'));
   });
 }

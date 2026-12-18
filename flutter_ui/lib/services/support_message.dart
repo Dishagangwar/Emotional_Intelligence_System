@@ -10,6 +10,9 @@ String supportMessage({
   final readableAction = switch (action) {
     'grounding' => 'a grounding exercise',
     'deep_work' => 'a deep work session',
+    'rest' => 'some rest',
+    'movement' => 'some movement',
+    'light_planning' => 'some light planning',
     _ => action.replaceAll('_', ' '),
   };
 
