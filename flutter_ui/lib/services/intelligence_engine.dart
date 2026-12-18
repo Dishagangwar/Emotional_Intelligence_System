@@ -2,123 +2,10 @@ import 'dart:math';
 
 import '../models/reflection_input.dart';
 import '../models/prediction_result.dart';
+import 'emotion_lexicon.dart';
 
 class IntelligenceEngine {
   static final Random _random = Random();
-
-  // Emotion lexicons inspired by training TF-IDF top n-grams
-  static final Map<String, List<String>> _emotionKeywords = {
-    'focused': [
-      'focus',
-      'concentrate',
-      'clear',
-      'clarity',
-      'task',
-      'organized',
-      'straight',
-      'productive',
-      'deep work',
-      'continue',
-      'began',
-      'steps',
-      'accomplish',
-      'prioritize',
-      'plan',
-      'less chaotic',
-      'one thing',
-    ],
-    'calm': [
-      'calm',
-      'peaceful',
-      'slowed',
-      'settled',
-      'grounded',
-      'relax',
-      'breathe',
-      'less tense',
-      'soothing',
-      'gentle',
-      'pause',
-      'quiet',
-      'still',
-      'relaxed',
-      'pleasant',
-      'lighter',
-    ],
-    'restless': [
-      'racing',
-      'jumping',
-      'buzz',
-      'fidgety',
-      'itchy',
-      'wandered',
-      'distracted',
-      'drift',
-      'restless',
-      'uneasy',
-      'fidget',
-      'scattered',
-      'jumping between',
-      'low buzz',
-      'agitated',
-      'antsy',
-    ],
-    'overwhelmed': [
-      'overwhelmed',
-      'pressure',
-      'piled up',
-      'too much',
-      'burden',
-      'heavy',
-      'tense',
-      'exhausted',
-      'drowning',
-      'chaotic',
-      'hard',
-      'sitting hard',
-      'crushed',
-      'cannot keep up',
-      'anxious',
-      'stuck',
-      'stress',
-    ],
-    'mixed': [
-      'mixed',
-      'part of me',
-      'conflicted',
-      'both',
-      'unsure',
-      'a little better',
-      'a little off',
-      'not fully there',
-      'somewhat',
-      'torn',
-      'up and down',
-      'halfway',
-      'neither',
-    ],
-    'neutral': [
-      'normal',
-      'ok',
-      'okay',
-      'fairly',
-      'nothing strong',
-      'shifted much',
-      'idk',
-      'fine',
-      'average',
-      'as usual',
-      'standard',
-      'regular',
-    ],
-  };
-
-  /// Whether [text] uses [keyword] as a word or phrase, allowing common
-  /// endings ("focus" matches "focused") but not arbitrary substrings ("ok"
-  /// must not match "looked").
-  static bool _mentions(String text, String keyword) =>
-      RegExp('\\b${RegExp.escape(keyword)}(?:s|es|d|ed|ing|er|ness)?\\b')
-          .hasMatch(text);
 
   /// Main Inference Method: Computes hybrid state, intensity, and actionable guidance
   static PredictionResult predict(ReflectionInput input) {
@@ -195,11 +82,11 @@ class IntelligenceEngine {
     }
 
     // 2. Text Keyword Matching (TF-IDF Analog)
-    for (var entry in _emotionKeywords.entries) {
+    for (var entry in emotionKeywords.entries) {
       final emotion = entry.key;
       final keywords = entry.value;
       for (var kw in keywords) {
-        if (_mentions(text, kw)) {
+        if (mentionsKeyword(text, kw)) {
           scores[emotion] = scores[emotion]! + 3.0;
         }
       }
