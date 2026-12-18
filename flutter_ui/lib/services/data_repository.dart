@@ -207,7 +207,13 @@ class DataRepository {
     for (int i = 0; i < line.length; i++) {
       final char = line[i];
       if (char == '"') {
-        insideQuotes = !insideQuotes;
+        if (insideQuotes && i + 1 < line.length && line[i + 1] == '"') {
+          // A doubled quote inside a quoted field is a literal quote.
+          current.write('"');
+          i++;
+        } else {
+          insideQuotes = !insideQuotes;
+        }
       } else if (char == ',' && !insideQuotes) {
         result.add(current.toString());
         current.clear();

@@ -15,6 +15,14 @@ void main() {
       ]);
     });
 
+    test('reads a doubled quote as one literal quote', () {
+      expect(DataRepository.parseCsvLine('1,"she said ""hi""",3'), [
+        '1',
+        'she said "hi"',
+        '3',
+      ]);
+    });
+
     test('keeps empty fields', () {
       expect(DataRepository.parseCsvLine('a,,c,'), ['a', '', 'c', '']);
     });
