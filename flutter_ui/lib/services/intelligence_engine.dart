@@ -84,10 +84,10 @@ class IntelligenceEngine {
     }
 
     // 2. Text Keyword Matching (TF-IDF Analog)
-    for (var entry in emotionKeywords.entries) {
+    for (final entry in emotionKeywords.entries) {
       final emotion = entry.key;
       final keywords = entry.value;
-      for (var kw in keywords) {
+      for (final kw in keywords) {
         if (mentionsKeyword(text, kw)) {
           scores[emotion] = scores[emotion]! + 3.0;
         }
@@ -103,7 +103,7 @@ class IntelligenceEngine {
     // Normalize using Softmax to get calibrated probabilities
     final expScores = <String, double>{};
     double sumExp = 0.0;
-    for (var entry in scores.entries) {
+    for (final entry in scores.entries) {
       final val = entry.value.clamp(-5.0, 15.0);
       final e = exp(val);
       expScores[entry.key] = e;
