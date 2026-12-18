@@ -77,7 +77,7 @@ class EmoPalette extends ThemeExtension<EmoPalette> {
     borderStrong: Color(0xFF334155),
     textPrimary: Color(0xFFF1F5F9),
     textSecondary: Color(0xFF94A3B8),
-    textTertiary: Color(0xFF64748B),
+    textTertiary: Color(0xFF7B8BA3),
     onAccent: Color(0xFFFFFFFF),
     brand: Color(0xFF3B82F6),
     caution: Color(0xFFF59E0B),
