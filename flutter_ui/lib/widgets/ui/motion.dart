@@ -7,6 +7,10 @@ import '../../theme/emo_tokens.dart';
 bool emoReduceMotion(BuildContext context) =>
     MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
+/// [duration], or [Duration.zero] when the OS asks for reduced motion.
+Duration emoDuration(BuildContext context, Duration duration) =>
+    emoReduceMotion(context) ? Duration.zero : duration;
+
 /// Fades and slides its child up into place the first time it is built.
 ///
 /// Give siblings increasing [order] values to stagger them. The delay is part
