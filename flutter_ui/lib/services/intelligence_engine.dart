@@ -148,13 +148,12 @@ class IntelligenceEngine {
     final decision = decideAction(
       state: bestState,
       intensity: predictedIntensity,
-      stress: input.stressLevel,
       energy: input.energyLevel,
       time: input.timeOfDay,
     );
 
-    final whatToDo = decision['action']!;
-    final whenToDo = decision['timing']!;
+    final whatToDo = decision.action;
+    final whenToDo = decision.timing;
 
     // 5. Supportive Empathetic Message
     final supportMsg = _generateMessage(
